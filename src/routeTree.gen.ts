@@ -9,129 +9,133 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DemosVirtualRouteImport } from './routes/demos.virtual'
-import { Route as DemosPacerRouteImport } from './routes/demos.pacer'
-import { Route as DemosHotkeysRouteImport } from './routes/demos.hotkeys'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppTasksRouteImport } from './routes/_app.tasks'
+import { Route as AppCheckInRouteImport } from './routes/_app.check-in'
+import { Route as AppAchievementsRouteImport } from './routes/_app.achievements'
 
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const DemosVirtualRoute = DemosVirtualRouteImport.update({
-  id: '/demos/virtual',
-  path: '/demos/virtual',
-  getParentRoute: () => rootRouteImport,
+const AppTasksRoute = AppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AppRoute,
 } as any)
-const DemosPacerRoute = DemosPacerRouteImport.update({
-  id: '/demos/pacer',
-  path: '/demos/pacer',
-  getParentRoute: () => rootRouteImport,
+const AppCheckInRoute = AppCheckInRouteImport.update({
+  id: '/check-in',
+  path: '/check-in',
+  getParentRoute: () => AppRoute,
 } as any)
-const DemosHotkeysRoute = DemosHotkeysRouteImport.update({
-  id: '/demos/hotkeys',
-  path: '/demos/hotkeys',
-  getParentRoute: () => rootRouteImport,
+const AppAchievementsRoute = AppAchievementsRouteImport.update({
+  id: '/achievements',
+  path: '/achievements',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/demos/hotkeys': typeof DemosHotkeysRoute
-  '/demos/pacer': typeof DemosPacerRoute
-  '/demos/virtual': typeof DemosVirtualRoute
+  '/': typeof AppIndexRoute
+  '/achievements': typeof AppAchievementsRoute
+  '/check-in': typeof AppCheckInRoute
+  '/tasks': typeof AppTasksRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/demos/hotkeys': typeof DemosHotkeysRoute
-  '/demos/pacer': typeof DemosPacerRoute
-  '/demos/virtual': typeof DemosVirtualRoute
+  '/achievements': typeof AppAchievementsRoute
+  '/check-in': typeof AppCheckInRoute
+  '/tasks': typeof AppTasksRoute
+  '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/demos/hotkeys': typeof DemosHotkeysRoute
-  '/demos/pacer': typeof DemosPacerRoute
-  '/demos/virtual': typeof DemosVirtualRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/achievements': typeof AppAchievementsRoute
+  '/_app/check-in': typeof AppCheckInRoute
+  '/_app/tasks': typeof AppTasksRoute
+  '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/about' | '/demos/hotkeys' | '/demos/pacer' | '/demos/virtual'
+  fullPaths: '/' | '/achievements' | '/check-in' | '/tasks'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/demos/hotkeys' | '/demos/pacer' | '/demos/virtual'
+  to: '/achievements' | '/check-in' | '/tasks' | '/'
   id:
     | '__root__'
-    | '/'
-    | '/about'
-    | '/demos/hotkeys'
-    | '/demos/pacer'
-    | '/demos/virtual'
+    | '/_app'
+    | '/_app/achievements'
+    | '/_app/check-in'
+    | '/_app/tasks'
+    | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  DemosHotkeysRoute: typeof DemosHotkeysRoute
-  DemosPacerRoute: typeof DemosPacerRoute
-  DemosVirtualRoute: typeof DemosVirtualRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/demos/virtual': {
-      id: '/demos/virtual'
-      path: '/demos/virtual'
-      fullPath: '/demos/virtual'
-      preLoaderRoute: typeof DemosVirtualRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/tasks': {
+      id: '/_app/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof AppTasksRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/demos/pacer': {
-      id: '/demos/pacer'
-      path: '/demos/pacer'
-      fullPath: '/demos/pacer'
-      preLoaderRoute: typeof DemosPacerRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/check-in': {
+      id: '/_app/check-in'
+      path: '/check-in'
+      fullPath: '/check-in'
+      preLoaderRoute: typeof AppCheckInRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/demos/hotkeys': {
-      id: '/demos/hotkeys'
-      path: '/demos/hotkeys'
-      fullPath: '/demos/hotkeys'
-      preLoaderRoute: typeof DemosHotkeysRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/achievements': {
+      id: '/_app/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AppAchievementsRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppAchievementsRoute: typeof AppAchievementsRoute
+  AppCheckInRoute: typeof AppCheckInRoute
+  AppTasksRoute: typeof AppTasksRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAchievementsRoute: AppAchievementsRoute,
+  AppCheckInRoute: AppCheckInRoute,
+  AppTasksRoute: AppTasksRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  DemosHotkeysRoute: DemosHotkeysRoute,
-  DemosPacerRoute: DemosPacerRoute,
-  DemosVirtualRoute: DemosVirtualRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

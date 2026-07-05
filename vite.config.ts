@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
+  ssr: { noExternal: ['animal-island-ui'] },
   plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact()],
 })
 

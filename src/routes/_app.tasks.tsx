@@ -1,0 +1,232 @@
+import { useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
+import { Card, Title, Button, Input, Select, Radio, Modal, Divider, Switch } from 'animal-island-ui'
+import { useData, CATEGORIES, XP_MAP, type Category, type Difficulty } from '#/lib/store'
+
+export const Route = createFileRoute('/_app/tasks')({
+  component: TasksPage,
+})
+
+function TasksPage() {
+  const { data, addTask, updateTask, completeTask, uncompleteTask, deleteTask, todayStr } = useData()
+  const [showModal, setShowModal] = useState(false)
+  const [showDone, setShowDone] = useState(false)
+
+  const tasks = [...data.tasks].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+  const pending = tasks.filter(t => !t.completed)
+  const done = tasks.filter(t => t.completed)
+
+  /* form */
+  const [name, setName] = useState('')
+  const [cat, setCat] = useState('study')
+  const [diff, setDiff] = useState('easy')
+  const [note, setNote] = useState('')
+
+  /* edit form */
+  const [editId, setEditId] = useState<string | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editCat, setEditCat] = useState('study')
+  const [editDiff, setEditDiff] = useState('easy')
+  const [editNote, setEditNote] = useState('')
+
+  const openEdit = (task: typeof pending[number]) => {
+    setEditId(task.id)
+    setEditName(task.name)
+    setEditCat(task.category || 'study')
+    setEditDiff(task.difficulty || 'easy')
+    setEditNote(task.note ?? '')
+  }
+
+  const submitEdit = () => {
+    if (!editId || !editName.trim()) return
+    updateTask(editId, { name: editName.trim(), category: editCat as Category, difficulty: editDiff as Difficulty, note: editNote.trim() || undefined })
+    setEditId(null)
+  }
+
+  const submit = () => {
+    if (!name.trim()) return
+    addTask({ name: name.trim(), category: cat as Category, difficulty: diff as Difficulty, date: todayStr, note: note.trim() || undefined })
+    setName(''); setNote(''); setShowModal(false)
+  }
+
+  return (
+    <div className="page-enter" style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px' }}>
+      <Title size="large" color="app-blue" style={{ marginBottom: 30 }}>📋 我的任务</Title>
+
+      <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: 13, color: '#9f927d' }}>
+          共 {tasks.length} 个任务 · 待完成 {pending.length}
+        </span>
+      </div>
+
+      <Divider type="line-brown" style={{ margin: '20px 0' }} />
+
+      {/* Pending */}
+      {pending.length > 0 && (
+        <div className="stagger" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
+          {pending.map(task => (
+            <Card key={task.id} style={{ padding: '14px 16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <Switch
+                  size="small"
+                  checked={false}
+                  onChange={() => completeTask(task.id)}
+                />
+                <span style={{ fontSize: 22, lineHeight: 1 }}>{(CATEGORIES[task.category] ?? CATEGORIES.study).icon}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, color: '#725d42', fontSize: 15 }}>{task.name}</div>
+                  {task.note && <div style={{ fontSize: 11, color: '#9f927d', marginTop: 2 }}>{task.note}</div>}
+                  <div style={{ display: 'flex', gap: 6, marginTop: 4, alignItems: 'center' }}>
+                    <span style={{ fontSize: 11, color: '#9f927d' }}>{task.date}</span>
+                    <span style={{
+                      fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 50,
+                      background: task.difficulty === 'easy' ? '#e6f9f6' : task.difficulty === 'medium' ? 'rgba(247,205,103,0.2)' : 'rgba(252,115,109,0.15)',
+                      color: task.difficulty === 'easy' ? '#19c8b9' : task.difficulty === 'medium' ? '#d4a030' : '#e05a5a',
+                    }}>
+                      {task.difficulty === 'easy' ? '简单' : task.difficulty === 'medium' ? '中等' : '困难'}
+                    </span>
+                  </div>
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#d4a030', background: 'rgba(247,205,103,0.2)', padding: '2px 8px', borderRadius: 50 }}>
+                  +{XP_MAP[task.difficulty]} XP
+                </span>
+                <button
+                  onClick={() => openEdit(task)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#9f927d' }}
+                >
+                  ✏️
+                </button>
+                <button
+                  onClick={() => deleteTask(task.id)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: 4, color: '#c4b89e' }}
+                >
+                  🗑️
+                </button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Completed */}
+      {done.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <button
+            onClick={() => setShowDone(!showDone)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#9f927d', fontWeight: 600, padding: '4px 0' }}
+          >
+            {showDone ? '▾' : '▸'} 已完成 ({done.length})
+          </button>
+          {showDone && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+              {done.map(task => (
+                <Card key={task.id} style={{ padding: '10px 14px', opacity: 0.55 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <Switch size="small" checked onChange={() => uncompleteTask(task.id)} />
+                    <span style={{ fontSize: 18, opacity: 0.6 }}>{(CATEGORIES[task.category] ?? CATEGORIES.study).icon}</span>
+                    <span style={{ flex: 1, fontSize: 13, color: '#9f927d', textDecoration: 'line-through' }}>{task.name}</span>
+                    <button onClick={() => deleteTask(task.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#c4b89e' }}>🗑️</button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Empty */}
+      {tasks.length === 0 && (
+        <Card type="dashed" style={{ textAlign: 'center', padding: '48px 20px', marginTop: 16 }}>
+          <div style={{ fontSize: 56, marginBottom: 12 }}>📝</div>
+          <p style={{ fontSize: 16, fontWeight: 700, color: '#794f27' }}>还没有任务</p>
+          <p style={{ fontSize: 13, color: '#9f927d', marginBottom: 16 }}>点击下方按钮添加新任务</p>
+        </Card>
+      )}
+
+      {/* Add Task Button */}
+      <div style={{ marginTop: 16 }}>
+        <Button type="dashed" block size="large" onClick={() => setShowModal(true)}>
+          + 添加新任务
+        </Button>
+      </div>
+
+      {/* Add Task Modal */}
+      <Modal
+        open={showModal}
+        title="✨ 新建任务"
+        onClose={() => setShowModal(false)}
+        onOk={submit}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 8 }}>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>任务名称</p>
+            <Input placeholder="输入任务名称…" value={name} onChange={e => setName(e.target.value)} allowClear />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>类别</p>
+            <Select
+              value={cat}
+              onChange={v => setCat(v as string)}
+              options={Object.entries(CATEGORIES).map(([k, c]) => ({ key: k, label: `${c.icon} ${c.label}` }))}
+            />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>难度</p>
+            <Radio
+              options={[
+                { label: '🟢 简单 +10', value: 'easy' },
+                { label: '🟡 中等 +25', value: 'medium' },
+                { label: '🔴 困难 +50', value: 'hard' },
+              ]}
+              value={diff}
+              onChange={v => setDiff(v as string)}
+            />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>备注（可选）</p>
+            <Input placeholder="添加备注…" value={note} onChange={e => setNote(e.target.value)} allowClear />
+          </div>
+        </div>
+      </Modal>
+
+      {/* Edit Task Modal */}
+      <Modal
+        open={editId !== null}
+        title="✏️ 编辑任务"
+        onClose={() => setEditId(null)}
+        onOk={submitEdit}
+      >
+        <div key={editId} style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 8 }}>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>任务名称</p>
+            <Input placeholder="输入任务名称…" value={editName} onChange={e => setEditName(e.target.value)} allowClear />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>类别</p>
+            <Select
+              value={editCat}
+              onChange={v => setEditCat(v as string)}
+              options={Object.entries(CATEGORIES).map(([k, c]) => ({ key: k, label: `${c.icon} ${c.label}` }))}
+            />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>难度</p>
+            <Radio
+              options={[
+                { label: '🟢 简单 +10', value: 'easy' },
+                { label: '🟡 中等 +25', value: 'medium' },
+                { label: '🔴 困难 +50', value: 'hard' },
+              ]}
+              value={editDiff}
+              onChange={v => setEditDiff(v as string)}
+            />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>备注（可选）</p>
+            <Input placeholder="添加备注…" value={editNote} onChange={e => setEditNote(e.target.value)} allowClear />
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
+}
