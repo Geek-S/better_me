@@ -70,11 +70,19 @@ function TasksPage() {
           {pending.map(task => (
             <Card key={task.id} style={{ padding: '14px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <Switch
-                  size="small"
-                  checked={false}
-                  onChange={() => completeTask(task.id)}
-                />
+                <span
+                  onClick={() => completeTask(task.id)}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    padding: '8px', cursor: 'pointer', margin: '-8px',
+                  }}
+                >
+                  <Switch
+                    size="small"
+                    checked={false}
+                    onChange={() => { /* handled by wrapper */ }}
+                  />
+                </span>
                 <span style={{ fontSize: 22, lineHeight: 1 }}>{(CATEGORIES[task.category] ?? CATEGORIES.study).icon}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, color: '#725d42', fontSize: 15 }}>{task.name}</div>
@@ -125,7 +133,15 @@ function TasksPage() {
               {done.map(task => (
                 <Card key={task.id} style={{ padding: '10px 14px', opacity: 0.55 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Switch size="small" checked onChange={() => uncompleteTask(task.id)} />
+                    <span
+                      onClick={() => uncompleteTask(task.id)}
+                      style={{
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        padding: '8px', cursor: 'pointer', margin: '-8px',
+                      }}
+                    >
+                      <Switch size="small" checked onChange={() => { /* handled by wrapper */ }} />
+                    </span>
                     <span style={{ fontSize: 18, opacity: 0.6 }}>{(CATEGORIES[task.category] ?? CATEGORIES.study).icon}</span>
                     <span style={{ flex: 1, fontSize: 13, color: '#9f927d', textDecoration: 'line-through' }}>{task.name}</span>
                     <button onClick={() => deleteTask(task.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#c4b89e' }}>🗑️</button>

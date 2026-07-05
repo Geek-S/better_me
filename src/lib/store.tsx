@@ -173,7 +173,9 @@ function useStore() {
     ? ((data.totalXP - currentLevel.xp) / (nextLevel.xp - currentLevel.xp)) * 100
     : 100;
   const todayStr     = today();
-  const todayTasks   = data.tasks.filter(t => t.date === todayStr);
+  const todayTasks   = [...data.tasks]
+    .filter(t => t.date === todayStr)
+    .sort((a, b) => (a.date || '9999-12-31').localeCompare(b.date || '9999-12-31') || a.createdAt.localeCompare(b.createdAt));
 
   /* --- user management --- */
 

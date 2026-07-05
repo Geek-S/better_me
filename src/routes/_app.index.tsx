@@ -26,7 +26,7 @@ function useConfetti() {
 }
 
 function HomePage() {
-  const { data, profiles, currentUserId, currentLevel, nextLevel, progress, todayTasks, todayStr, completeTask, uncompleteTask, addTask, updateTask, updateUser } = useData()
+  const { data, profiles, currentUserId, currentLevel, nextLevel, progress, todayStr, completeTask, uncompleteTask, addTask, updateTask, updateUser } = useData()
   const { fire, layer } = useConfetti()
 
   const currentUser = profiles.find(p => p.id === currentUserId)
@@ -34,10 +34,13 @@ function HomePage() {
 
   const now = new Date()
   const greeting = now.getHours() < 6 ? '夜深了' : now.getHours() < 12 ? '早上好' : now.getHours() < 18 ? '下午好' : '晚上好'
-  const completed = todayTasks.filter(t => t.completed).length
-  const total = todayTasks.length
+  // List to render: today + upcoming tasks, sorted by task date (not creation time)
+  const upcomingTasks = [...data.tasks]
+    .filter(t => !t.date || t.date >= todayStr)
+    .sort((a, b) => (a.date || '9999-12-31').localeCompare(b.date || '9999-12-31') || a.name.localeCompare(b.name))
+  const completed = upcomingTasks.filter(t => t.completed).length
+  const total = upcomingTasks.length
   const streaks = data.habits.filter(h => h.completedDates.includes(todayStr)).length
-  const todayXP = todayTasks.filter(t => t.completed).reduce((s, t) => s + XP_MAP[t.difficulty], 0)
 
   const [showForm, setShowForm] = useState(false)
   const [formName, setFormName] = useState('')
@@ -56,7 +59,7 @@ function HomePage() {
   const [editFormNote, setEditFormNote] = useState('')
   const [editFormDate, setEditFormDate] = useState(todayStr)
 
-  const openEdit = (task: typeof todayTasks[number]) => {
+  const openEdit = (task: typeof upcomingTasks[number]) => {
     setEditId(task.id)
     setEditFormName(task.name)
     setEditFormCat(task.category || 'study')
@@ -148,10 +151,10 @@ function HomePage() {
       <div className="stagger" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 16 }}>
         <Card color="app-blue" pattern="app-blue" style={{ padding: '14px 8px', textAlign: 'center' }}>
           <div style={{ fontSize: 24, fontWeight: 800 }}>{completed}/{total}</div>
-          <div style={{ fontSize: 11, opacity: 0.85 }}>今日任务</div>
+          <div style={{ fontSize: 11, opacity: 0.85 }}>任务进度</div>
         </Card>
         <Card color="app-pink" pattern="app-pink" style={{ padding: '14px 8px', textAlign: 'center' }}>
-          <div style={{ fontSize: 24, fontWeight: 800 }}>+{todayXP}</div>
+          <div style={{ fontSize: 24, fontWeight: 800 }}>{data.totalXP}</div>
           <div style={{ fontSize: 11, opacity: 0.85 }}>今日 XP</div>
         </Card>
         <Card color="app-teal" pattern="app-teal" style={{ padding: '14px 8px', textAlign: 'center' }}>
@@ -162,11 +165,11 @@ function HomePage() {
 
       <Divider type="wave-yellow" style={{ margin: '24px 0' }} />
 
-      {/* Today's Tasks */}
+      {/* Upcoming & Today's Tasks, sorted by task date */}
       <div style={{ marginTop: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <Title size="small" color="app-green" style={{ marginBottom: 30 }}>今日任务</Title>
-          {total > 0 && (
+          <Title size="small" color="app-green" style={{ marginBottom: 30 }}>任务列表</Title>
+          {upcomingTasks.length > 0 && (
             <span style={{
               background: '#e6f9f6', color: '#19c8b9', fontSize: 12, fontWeight: 700,
               padding: '2px 10px', borderRadius: 50,
@@ -176,33 +179,50 @@ function HomePage() {
           )}
         </div>
 
-        {total === 0 ? (
+        {upcomingTasks.length === 0 ? (
           <Card type="dashed" style={{ textAlign: 'center', padding: '40px 20px' }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🌱</div>
-            <p style={{ color: '#9f927d', marginBottom: 12 }}>今天还没有任务</p>
+            <p style={{ color: '#9f927d', marginBottom: 12 }}>还没有任务</p>
             <Button type="primary" onClick={() => setShowForm(true)}>添加第一个任务</Button>
           </Card>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {todayTasks.slice(0, 6).map(task => (
+            {upcomingTasks.slice(0, 10).map(task => (
               <Card key={task.id} style={{
                 padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12,
                 opacity: task.completed ? 0.6 : 1,
                 background: task.completed ? 'rgba(134,214,122,0.1)' : undefined,
               }}>
-                <Switch
-                  size="small"
-                  checked={task.completed}
-                  onChange={() => handleComplete(task.id, task.completed)}
-                  checkedChildren="✓"
-                />
+                <span
+                  onClick={() => handleComplete(task.id, task.completed)}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    padding: '8px', cursor: 'pointer', margin: '-8px',
+                  }}
+                >
+                  <Switch
+                    size="small"
+                    checked={task.completed}
+                    onChange={() => { /* handled by wrapper */ }}
+                    checkedChildren="✓"
+                  />
+                </span>
                 <span style={{ fontSize: 20, lineHeight: 1 }}>{(CATEGORIES[task.category] ?? CATEGORIES.study).icon}</span>
                 <span style={{
                   flex: 1, fontSize: 14, fontWeight: 500, color: '#725d42',
                   textDecoration: task.completed ? 'line-through' : 'none',
                   opacity: task.completed ? 0.5 : 1,
+                  display: 'flex', alignItems: 'center', gap: 8,
                 }}>
                   {task.name}
+                  {task.date && task.date !== todayStr && (
+                    <span style={{
+                      fontSize: 10, fontWeight: 600, color: '#9f927d',
+                      background: 'rgba(247,243,223,0.8)', padding: '1px 6px', borderRadius: 6,
+                    }}>
+                      {task.date.slice(5)}
+                    </span>
+                  )}
                 </span>
                 <span style={{
                   fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 50,
@@ -219,9 +239,9 @@ function HomePage() {
                 </button>
               </Card>
             ))}
-            {total > 6 && (
+            {upcomingTasks.length > 10 && (
               <Link to="/tasks" style={{ textAlign: 'center', fontSize: 13, color: '#19c8b9', fontWeight: 600, marginTop: 4 }}>
-                查看全部 {total} 个任务 →
+                查看全部 {upcomingTasks.length} 个任务 →
               </Link>
             )}
           </div>
@@ -233,7 +253,7 @@ function HomePage() {
         <Card color="app-yellow" pattern="app-yellow" style={{ marginTop: 16, textAlign: 'center', padding: 24 }}>
           <div style={{ fontSize: 48, marginBottom: 8 }}>🎉</div>
           <p style={{ fontSize: 18, fontWeight: 800, color: '#794f27', margin: 0 }}>太棒了！</p>
-          <p style={{ fontSize: 13, color: '#725d42', margin: '4px 0 0' }}>今日任务全部完成！</p>
+          <p style={{ fontSize: 13, color: '#725d42', margin: '4px 0 0' }}>所有任务全部完成！</p>
         </Card>
       )}
 
