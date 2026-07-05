@@ -110,7 +110,6 @@ export function InlineCalendar({ value, onChange, taskDates = [] }: InlineCalend
                     : isWeekend ? '#e05a5a' : '#725d42',
                   fontSize: 13,
                   fontWeight: isSelected || isToday ? 700 : 500,
-                  cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   transition: 'all 0.15s ease',
                   fontFamily: 'inherit',
@@ -133,12 +132,12 @@ export function InlineCalendar({ value, onChange, taskDates = [] }: InlineCalend
 }
 
 const navBtn: React.CSSProperties = {
-  background: 'none', border: 'none', cursor: 'pointer', fontSize: 14,
+  background: 'none', border: 'none', fontSize: 14,
   color: '#9f927d', padding: '4px 8px', fontFamily: 'inherit',
 }
 
 const todayBtn: React.CSSProperties = {
   background: 'rgba(247,205,103,0.3)', border: '1px solid #f7cd67', borderRadius: 8,
-  fontSize: 11, fontWeight: 600, color: '#d4a030', padding: '2px 8px', cursor: 'pointer',
+  fontSize: 11, fontWeight: 600, color: '#d4a030', padding: '2px 8px',
   fontFamily: 'inherit',
 }

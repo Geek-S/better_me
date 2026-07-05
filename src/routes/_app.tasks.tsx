@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Card, Title, Button, Input, Select, Radio, Modal, Divider, Switch } from 'animal-island-ui'
 import { useData, CATEGORIES, XP_MAP, type Category, type Difficulty } from '#/lib/store'
@@ -7,10 +7,28 @@ export const Route = createFileRoute('/_app/tasks')({
   component: TasksPage,
 })
 
+const EMOJIS = ['🎉', '✨', '⭐', '💖', '🌟', '🎊', '🍃', '🦋']
+function useConfetti() {
+  const [pieces, setPieces] = useState<{ id: number; emoji: string; x: number; delay: number }[]>([])
+  const fire = useCallback(() => {
+    setPieces(Array.from({ length: 12 }, (_, i) => ({
+      id: Date.now() + i, emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
+      x: 5 + Math.random() * 90, delay: Math.random() * 0.4,
+    })))
+  }, [])
+  useEffect(() => { if (pieces.length) { const t = setTimeout(() => setPieces([]), 2000); return () => clearTimeout(t) } }, [pieces])
+  return { fire, layer: pieces.length > 0 && (
+    <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 999 }}>
+      {pieces.map(p => <span key={p.id} className="confetti-piece" style={{ left: `${p.x}%`, top: -30, fontSize: 22, animationDelay: `${p.delay}s` }}>{p.emoji}</span>)}
+    </div>
+  )}
+}
+
 function TasksPage() {
   const { data, addTask, updateTask, completeTask, uncompleteTask, deleteTask, todayStr } = useData()
   const [showModal, setShowModal] = useState(false)
   const [showDone, setShowDone] = useState(false)
+  const { fire, layer } = useConfetti()
 
   const tasks = [...data.tasks].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
   const pending = tasks.filter(t => !t.completed)
@@ -53,6 +71,8 @@ function TasksPage() {
   }
 
   return (
+    <>
+    {layer}
     <div className="page-enter" style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px' }}>
       <Title size="large" color="app-blue" style={{ marginBottom: 30 }}>📋 我的任务</Title>
 
@@ -62,7 +82,7 @@ function TasksPage() {
         </span>
       </div>
 
-      <Divider type="line-brown" style={{ margin: '20px 0' }} />
+      <Divider type="line-teal" style={{ margin: '20px 0' }} />
 
       {/* Pending */}
       {pending.length > 0 && (
@@ -71,10 +91,10 @@ function TasksPage() {
             <Card key={task.id} style={{ padding: '14px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span
-                  onClick={() => completeTask(task.id)}
+                  onClick={() => { completeTask(task.id); fire(); }}
                   style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    padding: '8px', cursor: 'pointer', margin: '-8px',
+                    padding: '8px', margin: '-8px',
                   }}
                 >
                   <Switch
@@ -103,13 +123,13 @@ function TasksPage() {
                 </span>
                 <button
                   onClick={() => openEdit(task)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#9f927d' }}
+                  style={{ background: 'none', border: 'none', fontSize: 15, padding: 4, color: '#9f927d' }}
                 >
                   ✏️
                 </button>
                 <button
                   onClick={() => deleteTask(task.id)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: 4, color: '#c4b89e' }}
+                  style={{ background: 'none', border: 'none', fontSize: 16, padding: 4, color: '#c4b89e' }}
                 >
                   🗑️
                 </button>
@@ -124,7 +144,7 @@ function TasksPage() {
         <div style={{ marginTop: 16 }}>
           <button
             onClick={() => setShowDone(!showDone)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#9f927d', fontWeight: 600, padding: '4px 0' }}
+            style={{ background: 'none', border: 'none', fontSize: 13, color: '#9f927d', fontWeight: 600, padding: '4px 0' }}
           >
             {showDone ? '▾' : '▸'} 已完成 ({done.length})
           </button>
@@ -137,14 +157,14 @@ function TasksPage() {
                       onClick={() => uncompleteTask(task.id)}
                       style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        padding: '8px', cursor: 'pointer', margin: '-8px',
+                        padding: '8px', margin: '-8px',
                       }}
                     >
                       <Switch size="small" checked onChange={() => { /* handled by wrapper */ }} />
                     </span>
                     <span style={{ fontSize: 18, opacity: 0.6 }}>{(CATEGORIES[task.category] ?? CATEGORIES.study).icon}</span>
                     <span style={{ flex: 1, fontSize: 13, color: '#9f927d', textDecoration: 'line-through' }}>{task.name}</span>
-                    <button onClick={() => deleteTask(task.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#c4b89e' }}>🗑️</button>
+                    <button onClick={() => deleteTask(task.id)} style={{ background: 'none', border: 'none', fontSize: 14, color: '#c4b89e' }}>🗑️</button>
                   </div>
                 </Card>
               ))}
@@ -273,5 +293,6 @@ function TasksPage() {
         </div>
       </Modal>
     </div>
+    </>
   )
 }

@@ -52,7 +52,7 @@ export function UserSelector({ onClose }: { onClose?: () => void }) {
             key={profile.id}
             onClick={() => handleSelect(profile)}
             style={{
-              width: 120, padding: '20px 12px', borderRadius: 20, cursor: 'pointer',
+              width: 120, padding: '20px 12px', borderRadius: 20,
               background: currentUserId === profile.id ? `${profile.color}22` : 'rgba(255,255,255,0.8)',
               border: currentUserId === profile.id ? `3px solid ${profile.color}` : '3px solid transparent',
               textAlign: 'center', transition: 'all 0.2s ease',
@@ -75,7 +75,7 @@ export function UserSelector({ onClose }: { onClose?: () => void }) {
                   position: 'absolute', top: 6, right: 6,
                   width: 22, height: 22, borderRadius: '50%', border: 'none',
                   background: 'rgba(0,0,0,0.08)', color: '#9f927d',
-                  fontSize: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}
               >
                 ×
@@ -88,7 +88,7 @@ export function UserSelector({ onClose }: { onClose?: () => void }) {
         <div
           onClick={() => setShowAdd(true)}
           style={{
-            width: 120, padding: '20px 12px', borderRadius: 20, cursor: 'pointer',
+            width: 120, padding: '20px 12px', borderRadius: 20,
             background: 'rgba(255,255,255,0.5)', border: '3px dashed #c4b89e',
             textAlign: 'center', transition: 'all 0.2s ease',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -128,7 +128,7 @@ export function UserSelector({ onClose }: { onClose?: () => void }) {
                     width: 40, height: 40, borderRadius: 12,
                     border: newAvatar === a ? '2px solid #19c8b9' : '2px solid #e8e0cf',
                     background: newAvatar === a ? 'rgba(25,200,185,0.12)' : 'rgba(247,243,223,0.5)',
-                    fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 20, display: 'flex', alignItems: 'center', justifyContent: 'center',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -147,7 +147,7 @@ export function UserSelector({ onClose }: { onClose?: () => void }) {
                   style={{
                     width: 36, height: 36, borderRadius: 10, background: c,
                     border: newColor === c ? '3px solid #725d42' : '3px solid transparent',
-                    cursor: 'pointer', transition: 'all 0.15s ease',
+                    transition: 'all 0.15s ease',
                     boxShadow: newColor === c ? `0 0 0 2px ${c}44` : 'none',
                   }}
                 />

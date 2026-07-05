@@ -150,7 +150,7 @@ function CheckInPage() {
                       background: done ? `${habit.color}22` : 'rgba(247,243,223,0.6)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: 26, position: 'relative', flexShrink: 0,
-                      transition: 'all 0.3s ease', cursor: 'pointer',
+                      transition: 'all 0.3s ease',
                       transform: done ? 'scale(1.08)' : 'scale(1)',
                     }}
                   >
@@ -161,7 +161,7 @@ function CheckInPage() {
                     }} />}
                   </div>
 
-                  <div style={{ flex: 1, cursor: 'pointer' }} onClick={() => checkHabit(habit.id)}>
+                  <div style={{ flex: 1 }} onClick={() => checkHabit(habit.id)}>
                     <div style={{ fontWeight: 700, fontSize: 16, color: done ? '#5a9e1e' : '#725d42' }}>
                       {habit.name}
                     </div>
@@ -187,21 +187,21 @@ function CheckInPage() {
 
                   <button
                     onClick={() => setViewRecord(habit)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#c4b89e' }}
+                    style={{ background: 'none', border: 'none', fontSize: 15, padding: 4, color: '#c4b89e' }}
                     title="打卡记录"
                   >
                     📅
                   </button>
                   <button
                     onClick={() => openEdit(habit)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#c4b89e' }}
+                    style={{ background: 'none', border: 'none', fontSize: 15, padding: 4, color: '#c4b89e' }}
                     title="编辑"
                   >
                     ✏️
                   </button>
                   <button
                     onClick={() => deleteHabit(habit.id)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#c4b89e' }}
+                    style={{ background: 'none', border: 'none', fontSize: 15, padding: 4, color: '#c4b89e' }}
                     title="删除"
                   >
                     🗑️
@@ -250,7 +250,7 @@ function CheckInPage() {
                   style={{
                     width: 40, height: 40, borderRadius: 12, border: formIcon === emoji ? '2px solid #19c8b9' : '2px solid #e8e0cf',
                     background: formIcon === emoji ? 'rgba(25,200,185,0.12)' : 'rgba(247,243,223,0.5)',
-                    fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 20, display: 'flex', alignItems: 'center', justifyContent: 'center',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -270,7 +270,7 @@ function CheckInPage() {
                     width: 40, height: 40, borderRadius: 12,
                     background: c.value,
                     border: formColor === c.value ? '3px solid #725d42' : '3px solid transparent',
-                    cursor: 'pointer', transition: 'all 0.15s ease',
+                    transition: 'all 0.15s ease',
                     boxShadow: formColor === c.value ? `0 0 0 2px ${c.value}44` : 'none',
                   }}
                   title={c.label}

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Card, Title, Button, Input, Select, Radio, Switch, Time, Divider, Modal, Cursor } from 'animal-island-ui'
 import { useData, CATEGORIES, XP_MAP, type Category, type Difficulty } from '#/lib/store'
+import { UserSelector } from '#/components/UserSelector'
 
 export const Route = createFileRoute('/_app/')({
   component: HomePage,
@@ -50,6 +51,7 @@ function HomePage() {
   const [formDate, setFormDate] = useState(todayStr)
   const [editName, setEditName] = useState(false)
   const [nameVal, setNameVal] = useState('')
+  const [showSwitcher, setShowSwitcher] = useState(false)
 
   /* edit task */
   const [editId, setEditId] = useState<string | null>(null)
@@ -84,6 +86,40 @@ function HomePage() {
   }
 
   return (
+    <>
+    {showSwitcher && (
+      <div style={{
+        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+        width: '100vw', height: '100vh', zIndex: 1000,
+        background: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)',
+      }}>
+        <div style={{
+          position: 'absolute', inset: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <div style={{
+            background: '#fff', borderRadius: 24, padding: '32px 24px',
+            maxWidth: 500, width: '90%', maxHeight: '80vh', overflow: 'auto',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 800, color: '#794f27', margin: 0 }}>切换用户</h2>
+              <button
+                onClick={() => setShowSwitcher(false)}
+                style={{
+                  width: 32, height: 32, borderRadius: '50%', border: 'none',
+                  background: 'rgba(0,0,0,0.06)', fontSize: 16,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <UserSelector onClose={() => setShowSwitcher(false)} />
+          </div>
+        </div>
+      </div>
+    )}
     <Cursor>
     {layer}
     <div className="page-enter" style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px' }}>
@@ -101,12 +137,28 @@ function HomePage() {
               autoFocus
             />
           ) : (
-            <h1
-              onClick={() => { setNameVal(userName); setEditName(true) }}
-              style={{ fontSize: 26, fontWeight: 800, color: '#794f27', cursor: 'pointer', margin: 0 }}
-            >
-              {userName} ✨
-            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <h1
+                onClick={() => { setNameVal(userName); setEditName(true) }}
+                style={{ fontSize: 26, fontWeight: 800, color: '#794f27', margin: 0 }}
+              >
+                {userName} ✨
+              </h1>
+              {currentUser && (
+                <button
+                  onClick={() => setShowSwitcher(true)}
+                  style={{
+                    width: 32, height: 32, borderRadius: '50%',
+                    background: `${currentUser.color}33`, border: `2px solid ${currentUser.color}`,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 16, boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                  }}
+                  title="切换用户"
+                >
+                  ⇄
+                </button>
+              )}
+            </div>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
             <span style={{ fontSize: 18 }}>🔥</span>
@@ -197,7 +249,7 @@ function HomePage() {
                   onClick={() => handleComplete(task.id, task.completed)}
                   style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    padding: '8px', cursor: 'pointer', margin: '-8px',
+                    padding: '8px', margin: '-8px',
                   }}
                 >
                   <Switch
@@ -233,7 +285,7 @@ function HomePage() {
                 </span>
                 <button
                   onClick={() => openEdit(task)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, padding: 2, color: '#9f927d' }}
+                  style={{ background: 'none', border: 'none', fontSize: 14, padding: 2, color: '#9f927d' }}
                 >
                   ✏️
                 </button>
@@ -371,5 +423,6 @@ function HomePage() {
 
     </div>
     </Cursor>
+    </>
   )
 }
