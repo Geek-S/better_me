@@ -44,6 +44,7 @@ function HomePage() {
   const [formCat, setFormCat] = useState('study')
   const [formDiff, setFormDiff] = useState('easy')
   const [formNote, setFormNote] = useState('')
+  const [formDate, setFormDate] = useState(todayStr)
   const [editName, setEditName] = useState(false)
   const [nameVal, setNameVal] = useState('')
 
@@ -53,6 +54,7 @@ function HomePage() {
   const [editFormCat, setEditFormCat] = useState('study')
   const [editFormDiff, setEditFormDiff] = useState('easy')
   const [editFormNote, setEditFormNote] = useState('')
+  const [editFormDate, setEditFormDate] = useState(todayStr)
 
   const openEdit = (task: typeof todayTasks[number]) => {
     setEditId(task.id)
@@ -60,11 +62,12 @@ function HomePage() {
     setEditFormCat(task.category || 'study')
     setEditFormDiff(task.difficulty || 'easy')
     setEditFormNote(task.note ?? '')
+    setEditFormDate(task.date || todayStr)
   }
 
   const submitEdit = () => {
     if (!editId || !editFormName.trim()) return
-    updateTask(editId, { name: editFormName.trim(), category: editFormCat as Category, difficulty: editFormDiff as Difficulty, note: editFormNote.trim() || undefined })
+    updateTask(editId, { name: editFormName.trim(), category: editFormCat as Category, difficulty: editFormDiff as Difficulty, note: editFormNote.trim() || undefined, date: editFormDate })
     setEditId(null)
   }
 
@@ -73,8 +76,8 @@ function HomePage() {
   }
   const handleAdd = () => {
     if (!formName.trim()) return
-    addTask({ name: formName.trim(), category: formCat as Category, difficulty: formDiff as Difficulty, date: todayStr, note: formNote.trim() || undefined })
-    setFormName(''); setFormNote(''); setShowForm(false)
+    addTask({ name: formName.trim(), category: formCat as Category, difficulty: formDiff as Difficulty, date: formDate, note: formNote.trim() || undefined })
+    setFormName(''); setFormNote(''); setFormDate(todayStr); setShowForm(false)
   }
 
   return (
@@ -255,6 +258,19 @@ function HomePage() {
             <Input placeholder="输入任务名称…" value={formName} onChange={e => setFormName(e.target.value)} allowClear />
           </div>
           <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>日期</p>
+            <input
+              type="date"
+              value={formDate}
+              onChange={e => setFormDate(e.target.value)}
+              style={{
+                width: '100%', padding: '10px 14px', borderRadius: 12, border: '2px solid #c4b89e',
+                background: 'rgba(247,243,223,0.6)', fontSize: 14, color: '#725d42',
+                fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
+              }}
+            />
+          </div>
+          <div>
             <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>类别</p>
             <Select
               value={formCat}
@@ -292,6 +308,19 @@ function HomePage() {
           <div>
             <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>任务名称</p>
             <Input placeholder="输入任务名称…" value={editFormName} onChange={e => setEditFormName(e.target.value)} allowClear />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>日期</p>
+            <input
+              type="date"
+              value={editFormDate}
+              onChange={e => setEditFormDate(e.target.value)}
+              style={{
+                width: '100%', padding: '10px 14px', borderRadius: 12, border: '2px solid #c4b89e',
+                background: 'rgba(247,243,223,0.6)', fontSize: 14, color: '#725d42',
+                fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
+              }}
+            />
           </div>
           <div>
             <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>类别</p>

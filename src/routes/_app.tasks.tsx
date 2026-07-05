@@ -21,6 +21,7 @@ function TasksPage() {
   const [cat, setCat] = useState('study')
   const [diff, setDiff] = useState('easy')
   const [note, setNote] = useState('')
+  const [formDate, setFormDate] = useState(todayStr)
 
   /* edit form */
   const [editId, setEditId] = useState<string | null>(null)
@@ -28,6 +29,7 @@ function TasksPage() {
   const [editCat, setEditCat] = useState('study')
   const [editDiff, setEditDiff] = useState('easy')
   const [editNote, setEditNote] = useState('')
+  const [editDate, setEditDate] = useState(todayStr)
 
   const openEdit = (task: typeof pending[number]) => {
     setEditId(task.id)
@@ -35,18 +37,19 @@ function TasksPage() {
     setEditCat(task.category || 'study')
     setEditDiff(task.difficulty || 'easy')
     setEditNote(task.note ?? '')
+    setEditDate(task.date || todayStr)
   }
 
   const submitEdit = () => {
     if (!editId || !editName.trim()) return
-    updateTask(editId, { name: editName.trim(), category: editCat as Category, difficulty: editDiff as Difficulty, note: editNote.trim() || undefined })
+    updateTask(editId, { name: editName.trim(), category: editCat as Category, difficulty: editDiff as Difficulty, note: editNote.trim() || undefined, date: editDate })
     setEditId(null)
   }
 
   const submit = () => {
     if (!name.trim()) return
-    addTask({ name: name.trim(), category: cat as Category, difficulty: diff as Difficulty, date: todayStr, note: note.trim() || undefined })
-    setName(''); setNote(''); setShowModal(false)
+    addTask({ name: name.trim(), category: cat as Category, difficulty: diff as Difficulty, date: formDate, note: note.trim() || undefined })
+    setName(''); setNote(''); setFormDate(todayStr); setShowModal(false)
   }
 
   return (
@@ -163,6 +166,19 @@ function TasksPage() {
             <Input placeholder="输入任务名称…" value={name} onChange={e => setName(e.target.value)} allowClear />
           </div>
           <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>日期</p>
+            <input
+              type="date"
+              value={formDate}
+              onChange={e => setFormDate(e.target.value)}
+              style={{
+                width: '100%', padding: '10px 14px', borderRadius: 12, border: '2px solid #c4b89e',
+                background: 'rgba(247,243,223,0.6)', fontSize: 14, color: '#725d42',
+                fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
+              }}
+            />
+          </div>
+          <div>
             <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>类别</p>
             <Select
               value={cat}
@@ -200,6 +216,19 @@ function TasksPage() {
           <div>
             <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>任务名称</p>
             <Input placeholder="输入任务名称…" value={editName} onChange={e => setEditName(e.target.value)} allowClear />
+          </div>
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>日期</p>
+            <input
+              type="date"
+              value={editDate}
+              onChange={e => setEditDate(e.target.value)}
+              style={{
+                width: '100%', padding: '10px 14px', borderRadius: 12, border: '2px solid #c4b89e',
+                background: 'rgba(247,243,223,0.6)', fontSize: 14, color: '#725d42',
+                fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
+              }}
+            />
           </div>
           <div>
             <p style={{ fontSize: 12, fontWeight: 600, color: '#794f27', marginBottom: 6 }}>类别</p>

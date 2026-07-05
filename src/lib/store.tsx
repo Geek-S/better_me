@@ -114,7 +114,7 @@ const Ctx = createContext<{
   deleteUser: (id: string) => void;
   addXP: (amount: number) => void;
   addTask: (t: Omit<Task, 'id' | 'completed' | 'createdAt' | 'important'>) => void;
-  updateTask: (id: string, updates: Partial<Pick<Task, 'name' | 'category' | 'difficulty' | 'note'>>) => void;
+  updateTask: (id: string, updates: Partial<Pick<Task, 'name' | 'category' | 'difficulty' | 'note' | 'date'>>) => void;
   completeTask: (id: string) => void;
   uncompleteTask: (id: string) => void;
   deleteTask: (id: string) => void;
@@ -243,12 +243,13 @@ function useStore() {
     refreshData();
   }, [currentUserId]);
 
-  const updateTask = useCallback((id: string, updates: Partial<Pick<Task, 'name' | 'category' | 'difficulty' | 'note'>>) => {
+  const updateTask = useCallback((id: string, updates: Partial<Pick<Task, 'name' | 'category' | 'difficulty' | 'note' | 'date'>>) => {
     db.updateTaskFields(id, {
       name: updates.name,
       category: updates.category,
       difficulty: updates.difficulty,
       note: updates.note === undefined ? undefined : (updates.note ?? null),
+      date: updates.date,
     });
     refreshData();
   }, []);

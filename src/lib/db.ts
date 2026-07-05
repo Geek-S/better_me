@@ -182,13 +182,14 @@ export function deleteTaskById(id: string): void {
   persist();
 }
 
-export function updateTaskFields(id: string, updates: Partial<Pick<TaskRow, 'name' | 'category' | 'difficulty' | 'note'>>): void {
+export function updateTaskFields(id: string, updates: Partial<Pick<TaskRow, 'name' | 'category' | 'difficulty' | 'note' | 'date'>>): void {
   const sets: string[] = [];
   const vals: unknown[] = [];
   if (updates.name !== undefined) { sets.push('name=?'); vals.push(updates.name); }
   if (updates.category !== undefined) { sets.push('category=?'); vals.push(updates.category); }
   if (updates.difficulty !== undefined) { sets.push('difficulty=?'); vals.push(updates.difficulty); }
   if (updates.note !== undefined) { sets.push('note=?'); vals.push(updates.note); }
+  if (updates.date !== undefined) { sets.push('date=?'); vals.push(updates.date); }
   if (!sets.length) return;
   vals.push(id);
   getDb().run(`UPDATE tasks SET ${sets.join(',')} WHERE id=?`, sanitize(vals));

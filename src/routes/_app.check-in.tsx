@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { Card, Title, Switch, Divider, Input, Modal } from 'animal-island-ui'
+import { Card, Title, Switch, Divider, Input, Modal, Button } from 'animal-island-ui'
 import { useData, type Habit } from '#/lib/store'
 
 export const Route = createFileRoute('/_app/check-in')({
@@ -26,6 +26,8 @@ function CheckInPage() {
   /* modal state */
   const [showAdd, setShowAdd] = useState(false)
   const [editHabit, setEditHabit] = useState<Habit | null>(null)
+  const [viewRecord, setViewRecord] = useState<Habit | null>(null)
+  const [showAllRecords, setShowAllRecords] = useState(false)
 
   /* form state */
   const [formName, setFormName] = useState('')
@@ -116,7 +118,19 @@ function CheckInPage() {
 
       {/* Habits */}
       <div style={{ marginTop: 16 }}>
-        <Title size="small" color="app-teal" style={{ marginBottom: 30 }}>我的习惯</Title>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <Title size="small" color="app-teal" style={{ marginBottom: 10 }}>我的习惯</Title>
+          <button
+            onClick={() => setShowAllRecords(true)}
+            style={{
+              background: 'rgba(25,200,185,0.1)', border: '1px solid #19c8b9', borderRadius: 8,
+              fontSize: 12, fontWeight: 600, color: '#19c8b9', padding: '4px 12px', cursor: 'pointer',
+              fontFamily: 'inherit',
+            }}
+          >
+            📅 打卡记录
+          </button>
+        </div>
         <div className="stagger" style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
           {data.habits.map(habit => {
             const done = habit.completedDates.includes(todayStr)
@@ -172,6 +186,13 @@ function CheckInPage() {
                   />
 
                   <button
+                    onClick={() => setViewRecord(habit)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#c4b89e' }}
+                    title="打卡记录"
+                  >
+                    📅
+                  </button>
+                  <button
                     onClick={() => openEdit(habit)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, padding: 4, color: '#c4b89e' }}
                     title="编辑"
@@ -195,26 +216,17 @@ function CheckInPage() {
           <Card type="dashed" style={{ textAlign: 'center', padding: '48px 20px', marginTop: 16 }}>
             <div style={{ fontSize: 56, marginBottom: 12 }}>🌱</div>
             <p style={{ fontSize: 16, fontWeight: 700, color: '#794f27' }}>还没有习惯</p>
-            <p style={{ fontSize: 13, color: '#9f927d', marginBottom: 16 }}>点击右下角按钮添加新习惯</p>
+            <p style={{ fontSize: 13, color: '#9f927d', marginBottom: 16 }}>点击下方按钮添加新习惯</p>
           </Card>
         )}
       </div>
 
-      {/* FAB */}
-      <button
-        onClick={openAdd}
-        style={{
-          position: 'fixed', bottom: 100, right: 24, width: 56, height: 56, borderRadius: '50%',
-          background: '#6fba2c', color: '#fff', border: 'none', fontSize: 28, fontWeight: 700,
-          boxShadow: '0 5px 0 0 #5a9e1e, 0 8px 20px rgba(111,186,44,0.3)',
-          cursor: 'pointer', zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'transform 0.2s ease',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-2px)')}
-        onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}
-      >
-        +
-      </button>
+      {/* Add Habit Button */}
+      <div style={{ marginTop: 16 }}>
+        <Button type="dashed" block size="large" onClick={openAdd}>
+          + 添加新习惯
+        </Button>
+      </div>
 
       {/* Add / Edit Modal */}
       <Modal
@@ -266,6 +278,88 @@ function CheckInPage() {
               ))}
             </div>
           </div>
+        </div>
+      </Modal>
+
+      {/* Check-in Records Modal */}
+      <Modal
+        open={viewRecord !== null}
+        title={`📅 ${viewRecord?.icon ?? ''} ${viewRecord?.name ?? ''} 打卡记录`}
+        onClose={() => setViewRecord(null)}
+        onOk={() => setViewRecord(null)}
+      >
+        {viewRecord && (
+          <div style={{ paddingTop: 8 }}>
+            <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+              <div style={{ flex: 1, textAlign: 'center', padding: 12, background: 'rgba(25,200,185,0.08)', borderRadius: 12 }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#19c8b9' }}>{viewRecord.completedDates.length}</div>
+                <div style={{ fontSize: 11, color: '#9f927d' }}>累计打卡</div>
+              </div>
+              <div style={{ flex: 1, textAlign: 'center', padding: 12, background: 'rgba(229,146,102,0.08)', borderRadius: 12 }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color: '#e59266' }}>{viewRecord.streak}</div>
+                <div style={{ fontSize: 11, color: '#9f927d' }}>当前连续</div>
+              </div>
+            </div>
+            {viewRecord.completedDates.length === 0 ? (
+              <p style={{ textAlign: 'center', color: '#9f927d', fontSize: 13, padding: 20 }}>还没有打卡记录</p>
+            ) : (
+              <div style={{ maxHeight: 300, overflow: 'auto' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {[...viewRecord.completedDates].sort().reverse().map(date => (
+                    <span
+                      key={date}
+                      style={{
+                        fontSize: 12, padding: '4px 10px', borderRadius: 8,
+                        background: date === todayStr ? '#19c8b9' : 'rgba(247,243,223,0.8)',
+                        color: date === todayStr ? '#fff' : '#725d42',
+                        border: '1px solid #e8e0cf',
+                      }}
+                    >
+                      {date}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* All Records Modal */}
+      <Modal
+        open={showAllRecords}
+        title="📅 所有打卡记录"
+        onClose={() => setShowAllRecords(false)}
+        onOk={() => setShowAllRecords(false)}
+      >
+        <div style={{ paddingTop: 8, maxHeight: 400, overflow: 'auto' }}>
+          {data.habits.filter(h => h.completedDates.length > 0).map(habit => (
+            <div key={habit.id} style={{ marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <span style={{ fontSize: 18 }}>{habit.icon}</span>
+                <span style={{ fontWeight: 700, fontSize: 14, color: '#725d42' }}>{habit.name}</span>
+                <span style={{ fontSize: 11, color: '#9f927d' }}>累计 {habit.completedDates.length} 天</span>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                {[...habit.completedDates].sort().reverse().map(date => (
+                  <span
+                    key={date}
+                    style={{
+                      fontSize: 11, padding: '3px 8px', borderRadius: 6,
+                      background: date === todayStr ? '#19c8b9' : 'rgba(247,243,223,0.8)',
+                      color: date === todayStr ? '#fff' : '#725d42',
+                      border: '1px solid #e8e0cf',
+                    }}
+                  >
+                    {date}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+          {data.habits.every(h => h.completedDates.length === 0) && (
+            <p style={{ textAlign: 'center', color: '#9f927d', fontSize: 13, padding: 20 }}>还没有任何打卡记录</p>
+          )}
         </div>
       </Modal>
     </div>
