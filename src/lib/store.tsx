@@ -254,7 +254,7 @@ function useStore() {
       date: updates.date,
     });
     refreshData();
-  }, []);
+  }, [currentUserId]);
 
   const completeTask = useCallback((id: string) => {
     if (!currentUserId) return;
@@ -275,7 +275,7 @@ function useStore() {
   const deleteTask = useCallback((id: string) => {
     db.deleteTaskById(id);
     refreshData();
-  }, []);
+  }, [currentUserId]);
 
   const toggleImportant = useCallback((id: string) => {
     const task = data.tasks.find(t => t.id === id);
@@ -310,12 +310,12 @@ function useStore() {
   const updateHabit = useCallback((id: string, updates: Partial<Pick<Habit, 'name' | 'icon' | 'color'>>) => {
     db.updateHabitFields(id, updates);
     refreshData();
-  }, []);
+  }, [currentUserId]);
 
   const deleteHabit = useCallback((id: string) => {
     db.deleteHabitById(id);
     refreshData();
-  }, []);
+  }, [currentUserId]);
 
   const setUserName = useCallback((name: string) => {
     if (!currentUserId) return;

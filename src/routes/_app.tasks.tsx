@@ -30,7 +30,7 @@ function TasksPage() {
   const [showDone, setShowDone] = useState(false)
   const { fire, layer } = useConfetti()
 
-  const tasks = [...data.tasks].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+  const tasks = [...data.tasks].sort((a, b) => (a.date || '9999-12-31').localeCompare(b.date || '9999-12-31') || a.name.localeCompare(b.name))
   const pending = tasks.filter(t => !t.completed)
   const done = tasks.filter(t => t.completed)
 
@@ -108,7 +108,7 @@ function TasksPage() {
                   <div style={{ fontWeight: 600, color: '#725d42', fontSize: 15 }}>{task.name}</div>
                   {task.note && <div style={{ fontSize: 11, color: '#9f927d', marginTop: 2 }}>{task.note}</div>}
                   <div style={{ display: 'flex', gap: 6, marginTop: 4, alignItems: 'center' }}>
-                    <span style={{ fontSize: 11, color: '#9f927d' }}>{task.date}</span>
+                    <span style={{ fontSize: 11, color: task.date === todayStr ? '#19c8b9' : '#9f927d' }}>{task.date ? (task.date === todayStr ? '今天' : task.date) : '未设日期'}</span>
                     <span style={{
                       fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 50,
                       background: task.difficulty === 'easy' ? '#e6f9f6' : task.difficulty === 'medium' ? 'rgba(247,205,103,0.2)' : 'rgba(252,115,109,0.15)',

@@ -267,12 +267,12 @@ function HomePage() {
                   display: 'flex', alignItems: 'center', gap: 8,
                 }}>
                   {task.name}
-                  {task.date && task.date !== todayStr && (
+                  {task.date && (
                     <span style={{
-                      fontSize: 10, fontWeight: 600, color: '#9f927d',
-                      background: 'rgba(247,243,223,0.8)', padding: '1px 6px', borderRadius: 6,
+                      fontSize: 10, fontWeight: 600, color: task.date === todayStr ? '#19c8b9' : '#9f927d',
+                      background: task.date === todayStr ? '#e6f9f6' : 'rgba(247,243,223,0.8)', padding: '1px 6px', borderRadius: 6,
                     }}>
-                      {task.date.slice(5)}
+                      {task.date === todayStr ? '今天' : task.date.slice(5)}
                     </span>
                   )}
                 </span>
